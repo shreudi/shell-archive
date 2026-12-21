@@ -8,35 +8,25 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Dynamic lock pill at the top of the lockscreen: displays lock status and
-// morphs into an expressive error toast with shake animation on incorrect password.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isError: MatusLockService.isError
     property bool isAuthenticating: MatusLockService.isAuthenticating
     property bool isUnlocking: MatusLockService.unlocking
     property bool isCapsLock: MatusLockService.capsLock
     property string errorMessage: "Incorrect password"
 
-    // --- Functions ---
-    function show(msg) {
+    function show(msg): void {
         if (msg)
             root.errorMessage = msg
         shakeAnim.restart()
     }
 
-    function dismiss() {
+    function dismiss(): void {
         MatusLockService.isError = false
     }
 
-    onIsErrorChanged: {
-        if (root.isError)
-            root.show()
-    }
-
-    // --- Layout & Geometry ---
     implicitHeight: Math.round(40 * Theming.paddingMultiplier)
     implicitWidth: {
         if (root.isError)
@@ -51,9 +41,13 @@ Item {
     }
     width: implicitWidth
     height: implicitHeight
-
     transform: Translate {
         id: shakeTransform
+    }
+
+    onIsErrorChanged: {
+        if (root.isError)
+            root.show()
     }
 
     Behavior on implicitWidth {
@@ -62,11 +56,11 @@ Item {
         }
     }
 
-    // Frosted glass background with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
+    // Shadowed glass pill background (MultiEffect avoids dark fill behind translucent glass)
     Rectangle {
         id: bgRect
 
-        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+        readonly property real _baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
 
         anchors.fill: parent
         radius: height / 2
@@ -75,7 +69,7 @@ Item {
                 return Theming.withAlpha(Theming.errorContainer, 0.92)
             if (root.isUnlocking)
                 return Theming.withAlpha(Theming.primaryContainer, 0.92)
-            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha)
+            return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect._baseAlpha)
         }
 
         layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
@@ -94,7 +88,6 @@ Item {
         }
     }
 
-    // --- Animations ---
     SequentialAnimation {
         id: shakeAnim
 
@@ -146,7 +139,7 @@ Item {
         }
     }
 
-    // Normal Locked State
+    // Locked state
     RowLayout {
         id: normalRow
 
@@ -162,23 +155,23 @@ Item {
         }
 
         MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
             font.pixelSize: Math.round(18 * Theming.fontMultiplier)
             text: "lock"
             fill: 1
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: "Locked"
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    // Caps Lock Active State
+    // Caps Lock state
     RowLayout {
         id: capsRow
 
@@ -194,23 +187,23 @@ Item {
         }
 
         MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
             font.pixelSize: Math.round(18 * Theming.fontMultiplier)
             text: "keyboard_capslock"
             fill: 1
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: "Caps Lock ON"
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    // Authenticating State
+    // Authenticating state
     RowLayout {
         id: authRow
 
@@ -226,21 +219,21 @@ Item {
         }
 
         MatusSpinner {
+            Layout.alignment: Qt.AlignVCenter
             font.pixelSize: Math.round(16 * Theming.fontMultiplier)
             color: Theming.primary
-            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: "Authenticating..."
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    // Unlocking State
+    // Unlocking state
     RowLayout {
         id: unlockRow
 
@@ -256,23 +249,23 @@ Item {
         }
 
         MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
             font.pixelSize: Math.round(18 * Theming.fontMultiplier)
             text: "lock_open"
             fill: 1
             color: Theming.primaryContainerOn
-            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: "Unlocked"
             color: Theming.primaryContainerOn
-            Layout.alignment: Qt.AlignVCenter
         }
     }
 
-    // Error / Wrong Password State
+    // Error state
     RowLayout {
         id: errorRow
 
@@ -288,19 +281,19 @@ Item {
         }
 
         MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
             font.pixelSize: Math.round(18 * Theming.fontMultiplier)
             text: "error"
             fill: 1
             color: Theming.errorContainerOn
-            Layout.alignment: Qt.AlignVCenter
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             text: root.errorMessage
             color: Theming.errorContainerOn
-            Layout.alignment: Qt.AlignVCenter
         }
     }
 }

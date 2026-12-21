@@ -3,28 +3,25 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// GPU-accelerated lockscreen unlock ripple effect with fluid wave crest
-// and microscopic sparkle dust
 Item {
     id: root
 
-    // --- Public API ---
-    property real centerX: width / 2
-    property real centerY: height / 2
-    property real maxRadius: 0
-    property real rippleProgress: 0.0
     property color rippleColor: Theming.surfaceOn
 
-    // --- Signals & Triggers ---
+    property real _centerX: width / 2
+    property real _centerY: height / 2
+    property real _maxRadius: 0
+    property real _rippleProgress: 0.0
+
     signal rippleFinished
 
-    function startRipple(x, y) {
-        root.centerX = (x !== undefined && x > 0) ? x : width / 2
-        root.centerY = (y !== undefined && y > 0) ? y : height / 2
-        const maxDist = Math.max(Math.hypot(root.centerX, root.centerY), Math.hypot(width - root.centerX, root.centerY), Math.hypot(root.centerX, height - root.centerY), Math.hypot(width - root.centerX, height - root.centerY))
-        root.maxRadius = (maxDist > 0 ? maxDist : Math.hypot(width, height)) * 1.15
+    function startRipple(x: real, y: real): void {
+        root._centerX = (x !== undefined && x > 0) ? x : width / 2
+        root._centerY = (y !== undefined && y > 0) ? y : height / 2
+        const maxDist = Math.max(Math.hypot(root._centerX, root._centerY), Math.hypot(width - root._centerX, root._centerY), Math.hypot(root._centerX, height - root._centerY), Math.hypot(width - root._centerX, height - root._centerY))
+        root._maxRadius = (maxDist > 0 ? maxDist : Math.hypot(width, height)) * 1.15
 
-        root.rippleProgress = 0.0
+        root._rippleProgress = 0.0
         rippleAnim.restart()
         activeTimer.restart()
     }
@@ -47,7 +44,7 @@ Item {
 
         NumberAnimation {
             target: root
-            property: "rippleProgress"
+            property: "_rippleProgress"
             from: 0.0
             to: 1.0
             duration: MatusMotion.scaledMs(750)
@@ -61,10 +58,10 @@ Item {
 
         property real widthPx: root.width
         property real heightPx: root.height
-        property real centerX: root.centerX
-        property real centerY: root.centerY
-        property real progress: root.rippleProgress
-        property real maxRadius: root.maxRadius
+        property real centerX: root._centerX
+        property real centerY: root._centerY
+        property real progress: root._rippleProgress
+        property real maxRadius: root._maxRadius
         property color rippleColor: root.rippleColor
 
         anchors.fill: parent

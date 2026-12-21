@@ -10,7 +10,6 @@ import qs.Components.Visual
 Item {
     id: screenCorners
 
-    // One corner-window set per monitor, fullscreen-aware
     Variants {
         model: Quickshell.screens
 
@@ -18,46 +17,45 @@ Item {
             id: monitorScope
 
             required property ShellScreen modelData
-            readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-            readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
+            readonly property HyprlandMonitor _monitor: Hyprland.monitorFor(monitorScope.modelData)
+            readonly property bool _fullscreen: MatusHyprlandState.isMonitorFullscreen(monitorScope._monitor)
 
             CornerPanelWindow {
                 screen: monitorScope.modelData
                 corner: RoundCorner.CornerEnum.TopLeft
-                fullscreen: monitorScope.fullscreen
+                fullscreen: monitorScope._fullscreen
             }
 
             CornerPanelWindow {
                 screen: monitorScope.modelData
                 corner: RoundCorner.CornerEnum.TopRight
-                fullscreen: monitorScope.fullscreen
+                fullscreen: monitorScope._fullscreen
             }
 
             CornerPanelWindow {
                 screen: monitorScope.modelData
                 corner: RoundCorner.CornerEnum.BottomLeft
-                fullscreen: monitorScope.fullscreen
+                fullscreen: monitorScope._fullscreen
             }
 
             CornerPanelWindow {
                 screen: monitorScope.modelData
                 corner: RoundCorner.CornerEnum.BottomRight
-                fullscreen: monitorScope.fullscreen
+                fullscreen: monitorScope._fullscreen
             }
         }
     }
 
-    // Overlay window anchored to the screen edge matching the corner
     component CornerPanelWindow: PanelWindow {
         id: cornerPanelWindow
 
         required property int corner
         required property bool fullscreen
-        readonly property bool fullscreenDisabled: fullscreen && MatusState.disableShellOnFullscreen
+        readonly property bool _fullscreenDisabled: cornerPanelWindow.fullscreen && MatusState.disableShellOnFullscreen
 
-        visible: !fullscreenDisabled && (MatusConfig.appearance.screenCornerMode === 1 || (MatusConfig.appearance.screenCornerMode === 2 && !fullscreen))
+        visible: !cornerPanelWindow._fullscreenDisabled && (MatusConfig.appearance.screenCornerMode === 1 || (MatusConfig.appearance.screenCornerMode === 2 && !cornerPanelWindow.fullscreen))
         WlrLayershell.namespace: "matushell:screencorners"
-        WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
+        WlrLayershell.layer: cornerPanelWindow._fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         implicitWidth: cornerWidget.implicitWidth
@@ -74,14 +72,14 @@ Item {
             right: cornerWidget._isRight
         }
 
-        // Opaque black simulates the laptop bezel the corner sits on
+        // Opaque black matches the physical display bezel
         RoundCorner {
             id: cornerWidget
 
             anchors.fill: parent
             corner: cornerPanelWindow.corner
             implicitSize: MatusConfig.appearance.screenCornerRadius
-            color: "#000000"
+            color: Qt.rgba(0, 0, 0, 1)
         }
     }
 }

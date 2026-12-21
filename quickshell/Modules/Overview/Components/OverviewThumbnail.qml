@@ -33,7 +33,6 @@ Item {
     property bool targetIsSpecial: false
     property string targetSpecialWsName: ""
     property bool isClosing: false
-    property bool _windowClosing: false
     property int screenWidth: 0
     property int screenHeight: 0
     property bool specialActive: false
@@ -41,106 +40,105 @@ Item {
     property string activatedAddress: ""
     property int windowRounding: 20
 
-    readonly property var _wHandle: win ? win.wayland : null
+    property bool _windowClosing: false
+    readonly property var _wHandle: root.win ? root.win.wayland : null
     readonly property bool _nudgeOnHover: true
     readonly property real _hoverScale: 1.025
     readonly property real _pressScale: 0.98
     readonly property real _nudgeY: Math.round(-3 * Theming.paddingMultiplier)
 
-    readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
-    readonly property bool _isAnySelected: activatedAddress.length > 0
-    readonly property bool _isHovered: _nudgeOnHover && cardHoverHandler.hovered && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
-    readonly property bool _isPressed: _nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
-    readonly property int _effectiveTargetWs: targetWorkspaceId > 0 ? targetWorkspaceId : activeWorkspaceId
-    readonly property int _myWsId: workspaceId > 0 ? workspaceId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win && win.workspace ? win.workspace.id : -1))
+    readonly property bool _isSelected: root.activatedAddress.length > 0 && root.win && root.win.address === root.activatedAddress
+    readonly property bool _isAnySelected: root.activatedAddress.length > 0
+    readonly property bool _isHovered: root._nudgeOnHover && cardHoverHandler.hovered && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+    readonly property bool _isPressed: root._nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+    readonly property int _effectiveTargetWs: root.targetWorkspaceId > 0 ? root.targetWorkspaceId : root.activeWorkspaceId
+    readonly property int _myWsId: root.workspaceId > 0 ? root.workspaceId : ((root.clientInfo && root.clientInfo.workspace && root.clientInfo.workspace.id !== undefined) ? root.clientInfo.workspace.id : (root.win && root.win.workspace ? root.win.workspace.id : -1))
     readonly property bool _isOnTargetWorkspace: {
         if (root._isAnySelected) {
             if (root.targetIsSpecial)
                 return root.isSpecial && (root.workspaceName === root.targetSpecialWsName)
-            return !root.isSpecial && _myWsId > 0 && _myWsId === root._effectiveTargetWs
+            return !root.isSpecial && root._myWsId > 0 && root._myWsId === root._effectiveTargetWs
         }
         if (root.specialActive)
             return root.isSpecial && (root.specialWorkspaceName === root.workspaceName)
-        return !root.specialActive && _myWsId > 0 && _myWsId === root.activeWorkspaceId
+        return !root.specialActive && root._myWsId > 0 && root._myWsId === root.activeWorkspaceId
     }
-    readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
-    readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
-    readonly property real _cardRadius: (_isSelected || _isOnTargetWorkspace) ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
+    readonly property bool _isFullscreen: !!(root.clientInfo && (root.clientInfo.fullscreen || root.clientInfo.fullscreenMode === 1))
+    readonly property real _effectiveRealRounding: root._isFullscreen ? 0 : root.windowRounding
+    readonly property real _cardRadius: (root._isSelected || root._isOnTargetWorkspace) ? root._mix(Theming.radiusMd, root._effectiveRealRounding, 1.0 - root.progress) : root._mix(root._effectiveRealRounding, Theming.radiusMd, root.progress)
     readonly property bool _canCapture: root.isActive && !!root._wHandle && !root._windowClosing
-    readonly property real _rawWsX: (clientInfo && clientInfo.at) ? (clientInfo.at[0] - originX) : targetX
-    readonly property real _rawWsY: (clientInfo && clientInfo.at) ? (clientInfo.at[1] - originY) : targetY
+    readonly property real _rawWsX: (root.clientInfo && root.clientInfo.at) ? (root.clientInfo.at[0] - root.originX) : root.targetX
+    readonly property real _rawWsY: (root.clientInfo && root.clientInfo.at) ? (root.clientInfo.at[1] - root.originY) : root.targetY
     readonly property real _normWsX: {
-        if (_rawWsX >= 0 && _rawWsX < screenWidth)
-            return _rawWsX
-        if (screenWidth > 0)
-            return Math.max(0, Math.min(screenWidth - (clientInfo.size ? clientInfo.size[0] : thumbW), ((_rawWsX % screenWidth) + screenWidth) % screenWidth))
-        return targetX
+        if (root._rawWsX >= 0 && root._rawWsX < root.screenWidth)
+            return root._rawWsX
+        if (root.screenWidth > 0)
+            return Math.max(0, Math.min(root.screenWidth - (root.clientInfo.size ? root.clientInfo.size[0] : root.thumbW), ((root._rawWsX % root.screenWidth) + root.screenWidth) % root.screenWidth))
+        return root.targetX
     }
     readonly property real _normWsY: {
-        if (_rawWsY >= 0 && _rawWsY < screenHeight)
-            return _rawWsY
-        if (screenHeight > 0)
-            return Math.max(0, Math.min(screenHeight - (clientInfo.size ? clientInfo.size[1] : thumbH), ((_rawWsY % screenHeight) + screenHeight) % screenHeight))
-        return targetY
+        if (root._rawWsY >= 0 && root._rawWsY < root.screenHeight)
+            return root._rawWsY
+        if (root.screenHeight > 0)
+            return Math.max(0, Math.min(root.screenHeight - (root.clientInfo.size ? root.clientInfo.size[1] : root.thumbH), ((root._rawWsY % root.screenHeight) + root.screenHeight) % root.screenHeight))
+        return root.targetY
     }
-    readonly property bool _hasWorkspaceRect: (_isOnTargetWorkspace || _isSelected) && clientInfo && clientInfo.size && clientInfo.size[0] > 0
-    readonly property bool _isReturningHome: root.isClosing && (_isOnTargetWorkspace || _isSelected)
-    readonly property real _wsX: _hasWorkspaceRect ? (_normWsX >= 0 ? _normWsX : Math.max(0, (screenWidth - (clientInfo.size ? clientInfo.size[0] : thumbW)) / 2)) : targetX
-    readonly property real _wsY: _hasWorkspaceRect ? (_normWsY >= 0 ? _normWsY : Math.max(0, (screenHeight - (clientInfo.size ? clientInfo.size[1] : thumbH)) / 2)) : targetY
-    readonly property real _wsW: _hasWorkspaceRect ? Math.max(clientInfo.size[0], 50) : thumbW
-    readonly property real _wsH: _hasWorkspaceRect ? Math.max(clientInfo.size[1], 50) : thumbH
-    readonly property string _clientClass: clientInfo && clientInfo.class ? clientInfo.class : (win && win.class ? win.class : "")
-    readonly property string _windowTitle: clientInfo && clientInfo.title ? clientInfo.title : (win && win.title ? win.title : "")
+    readonly property bool _hasWorkspaceRect: (root._isOnTargetWorkspace || root._isSelected) && root.clientInfo && root.clientInfo.size && root.clientInfo.size[0] > 0
+    readonly property bool _isReturningHome: root.isClosing && (root._isOnTargetWorkspace || root._isSelected)
+    readonly property real _wsX: root._hasWorkspaceRect ? (root._normWsX >= 0 ? root._normWsX : Math.max(0, (root.screenWidth - (root.clientInfo.size ? root.clientInfo.size[0] : root.thumbW)) / 2)) : root.targetX
+    readonly property real _wsY: root._hasWorkspaceRect ? (root._normWsY >= 0 ? root._normWsY : Math.max(0, (root.screenHeight - (root.clientInfo.size ? root.clientInfo.size[1] : root.thumbH)) / 2)) : root.targetY
+    readonly property real _wsW: root._hasWorkspaceRect ? Math.max(root.clientInfo.size[0], 50) : root.thumbW
+    readonly property real _wsH: root._hasWorkspaceRect ? Math.max(root.clientInfo.size[1], 50) : root.thumbH
+    readonly property string _clientClass: root.clientInfo && root.clientInfo.class ? root.clientInfo.class : (root.win && root.win.class ? root.win.class : "")
+    readonly property string _windowTitle: root.clientInfo && root.clientInfo.title ? root.clientInfo.title : (root.win && root.win.title ? root.win.title : "")
     readonly property url _appIconUrl: {
-        if (!_clientClass)
+        if (!root._clientClass)
             return ""
-        const entry = DesktopEntries.heuristicLookup(_clientClass)
+        const entry = DesktopEntries.heuristicLookup(root._clientClass)
         if (entry && entry.icon)
             return Quickshell.iconPath(entry.icon)
-        return Quickshell.iconPath(_clientClass.toLowerCase())
+        return Quickshell.iconPath(root._clientClass.toLowerCase())
     }
 
     signal activated(string address, int targetWs, bool isSpecial, string specialWsName)
     signal closeRequested
 
-    function _mix(from, to, t) {
+    function _mix(from: real, to: real, t: real): real {
         return from + (to - from) * t
     }
 
-    function activateWindow() {
-        if (!win)
+    function _activateWindow(): void {
+        if (!root.win)
             return
-        const targetWs = root._myWsId > 0 ? root._myWsId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win.workspace ? win.workspace.id : -1))
-        root.activated(win.address, targetWs, root.isSpecial, root.workspaceName)
+        const targetWs = root._myWsId > 0 ? root._myWsId : ((root.clientInfo && root.clientInfo.workspace && root.clientInfo.workspace.id !== undefined) ? root.clientInfo.workspace.id : (root.win.workspace ? root.win.workspace.id : -1))
+        root.activated(root.win.address, targetWs, root.isSpecial, root.workspaceName)
         if (root.isSpecial) {
             const cleanName = root.workspaceName.replace(/^special:/, "")
-            if (!root.specialActive || root.specialWorkspaceName !== root.workspaceName) {
+            if (!root.specialActive || root.specialWorkspaceName !== root.workspaceName)
                 Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + cleanName + "\")")
-            }
         } else {
             if (root.specialActive && root.specialWorkspaceName) {
                 const activeCleanName = root.specialWorkspaceName.replace(/^special:/, "")
                 Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + activeCleanName + "\")")
             }
-            if (targetWs > 0 && targetWs !== root.activeWorkspaceId) {
+            if (targetWs > 0 && targetWs !== root.activeWorkspaceId)
                 Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + targetWs + "\" })")
-            }
         }
-        if (win.activate)
-            win.activate()
-        Hyprland.dispatch("hl.dsp.focus({ window = \"address:0x" + win.address + "\" })")
+        if (root.win.activate)
+            root.win.activate()
+        Hyprland.dispatch("hl.dsp.focus({ window = \"address:0x" + root.win.address + "\" })")
         Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = 'top' })")
     }
 
-    x: _hasWorkspaceRect ? _mix(_wsX, targetX, progress) : targetX
-    y: _hasWorkspaceRect ? _mix(_wsY, targetY, progress) : targetY
-    width: _hasWorkspaceRect ? _mix(_wsW, thumbW, progress) : thumbW
-    height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
-    opacity: (_isOnTargetWorkspace || _isSelected) ? 1.0 : _mix(0.0, 1.0, progress)
-    z: _isSelected ? 10 : (_isHovered ? 5 : 1)
-    visible: (!!_wHandle || !!win) && opacity > 0.001
+    x: root._hasWorkspaceRect ? root._mix(root._wsX, root.targetX, root.progress) : root.targetX
+    y: root._hasWorkspaceRect ? root._mix(root._wsY, root.targetY, root.progress) : root.targetY
+    width: root._hasWorkspaceRect ? root._mix(root._wsW, root.thumbW, root.progress) : root.thumbW
+    height: root._hasWorkspaceRect ? root._mix(root._wsH, root.thumbH, root.progress) : root.thumbH
+    opacity: (root._isOnTargetWorkspace || root._isSelected) ? 1.0 : root._mix(0.0, 1.0, root.progress)
+    z: root._isSelected ? 10 : (root._isHovered ? 5 : 1)
+    visible: (!!root._wHandle || !!root.win) && opacity > 0.001
 
-    // Interactive card wrapper with MatusButton-style hover and press mechanics
+    // Interactive card wrapper
     Item {
         id: cardWrapper
 
@@ -158,19 +156,18 @@ Item {
             }
         }
 
-        HoverHandler {
-            id: cardHoverHandler
-
-            enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
-        }
-
         Behavior on scale {
             MatusAnim {
                 type: MatusAnim.FastSpatial
             }
         }
 
-        // Card drop shadow
+        HoverHandler {
+            id: cardHoverHandler
+
+            enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+        }
+
         RectangularShadow {
             anchors.fill: cardContainer
             radius: Math.round(root._cardRadius)
@@ -186,7 +183,6 @@ Item {
             }
         }
 
-        // Card frame
         ClippingRectangle {
             id: cardContainer
 
@@ -202,7 +198,7 @@ Item {
                 }
             }
 
-            // Window Screencopy: live on initial capture, resting state, or hover; frozen during flight
+            // Live window capture (freezes during close flight)
             ScreencopyView {
                 id: screencopy
 
@@ -214,7 +210,7 @@ Item {
                 paintCursor: false
             }
 
-            // Fallback display when screencopy is unmapped (e.g. background special workspace)
+            // Fallback when screencopy is unmapped
             Item {
                 anchors.fill: parent
                 anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
@@ -238,7 +234,7 @@ Item {
                 }
             }
 
-            // Header Bar with icon, title, and close button
+            // Header bar
             Rectangle {
                 id: headerBar
 
@@ -264,20 +260,18 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theming.spacingSm
 
-                    // App icon
                     AppIconBadge {
                         anchors.verticalCenter: parent.verticalCenter
                         iconSize: Theming.iconSizeSm
                     }
 
-                    // Window Title
                     MatusText {
+                        anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - Theming.iconSizeSm - Theming.spacingSm
                         text: root._windowTitle
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmall
                         color: Theming.surfaceOn
-                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
 
@@ -307,7 +301,7 @@ Item {
                 }
             }
 
-            // Deferred close: lets the screencopy teardown reach the compositor first
+            // Delay window close so screencopy tears down cleanly first
             Timer {
                 id: windowCloseTimer
 
@@ -317,7 +311,6 @@ Item {
                 onTriggered: Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + address + "\" })")
             }
 
-            // Full-card click to activate
             MouseArea {
                 id: cardMouseArea
 
@@ -328,12 +321,11 @@ Item {
                 acceptedButtons: Qt.LeftButton
                 enabled: root.progress > 0.05 && root.activatedAddress.length === 0
 
-                onClicked: root.activateWindow()
+                onClicked: root._activateWindow()
             }
         }
     }
 
-    // Reusable App Icon with Material Symbols fallback
     component AppIconBadge: Item {
         property real iconSize: Theming.iconSizeSm
 

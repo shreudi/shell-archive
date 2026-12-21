@@ -7,18 +7,14 @@ import qs.Core
 import qs.Services
 import qs.Components.Visual
 
-// Decoupled lockscreen clock: oversized digital time digits paired with
-// a centered date and live weather information column on the right.
 RowLayout {
     id: root
 
-    // --- Local State ---
-    readonly property date now: clock.date
-    readonly property string timeString: Qt.formatTime(now, MatusConfig.services.clock.format)
-    readonly property string dateString: Qt.formatDate(now, "ddd, MMM d")
-    readonly property bool hasWeather: MatusWeatherService.temperature !== ""
+    readonly property date _now: clock.date
+    readonly property string _timeString: Qt.formatTime(root._now, MatusConfig.services.clock.format)
+    readonly property string _dateString: Qt.formatDate(root._now, "ddd, MMM d")
+    readonly property bool _hasWeather: MatusWeatherService.temperature !== ""
 
-    // --- Layout & Geometry ---
     spacing: Math.round(18 * Theming.spacingMultiplier)
 
     SystemClock {
@@ -27,9 +23,10 @@ RowLayout {
         precision: SystemClock.Minutes
     }
 
-    // Large digital time digits
+    // Time digits
     MatusText {
-        text: root.timeString
+        Layout.alignment: Qt.AlignVCenter
+        text: root._timeString
         color: Theming.surfaceOn
         size: Math.round(96 * Theming.fontMultiplier)
         axes: ({
@@ -38,17 +35,16 @@ RowLayout {
                 "ROND": 100,
                 "opsz": 144
             })
-        Layout.alignment: Qt.AlignVCenter
     }
 
-    // Centered date and weather information column
+    // Date and weather column
     ColumnLayout {
         Layout.alignment: Qt.AlignVCenter
         spacing: Math.round(4 * Theming.spacingMultiplier)
 
-        // Date (e.g. "Fri, Jun 6")
         MatusText {
-            text: root.dateString
+            Layout.alignment: Qt.AlignLeft
+            text: root._dateString
             color: Theming.surfaceOn
             size: Math.round(22 * Theming.fontMultiplier)
             axes: ({
@@ -57,24 +53,23 @@ RowLayout {
                     "ROND": 100
                 })
             horizontalAlignment: Text.AlignLeft
-            Layout.alignment: Qt.AlignLeft
         }
 
-        // Weather row: icon + temperature + description inline
         RowLayout {
-            visible: root.hasWeather
-            spacing: Theming.spacingSm
             Layout.alignment: Qt.AlignHCenter
+            visible: root._hasWeather
+            spacing: Theming.spacingSm
 
             MatusIcon {
+                Layout.alignment: Qt.AlignVCenter
                 text: MatusWeatherService.iconName !== "" ? MatusWeatherService.iconName : "wb_sunny"
                 fill: 1
                 color: Theming.surfaceOn
                 font.pixelSize: Math.round(22 * Theming.fontMultiplier)
-                Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
+                Layout.alignment: Qt.AlignVCenter
                 text: MatusWeatherService.temperature
                 color: Theming.surfaceOn
                 size: Math.round(22 * Theming.fontMultiplier)
@@ -83,19 +78,19 @@ RowLayout {
                         "wdth": 100,
                         "ROND": 100
                     })
-                Layout.alignment: Qt.AlignVCenter
             }
 
             Rectangle {
-                visible: MatusWeatherService.description !== ""
+                Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: 6
                 Layout.preferredHeight: 6
-                radius: 6 / 2
+                visible: MatusWeatherService.description !== ""
+                radius: 3
                 color: Theming.surfaceOn
-                Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
+                Layout.alignment: Qt.AlignVCenter
                 visible: MatusWeatherService.description !== ""
                 text: MatusWeatherService.description
                 color: Theming.surfaceOn
@@ -105,7 +100,6 @@ RowLayout {
                         "wdth": 100,
                         "ROND": 100
                     })
-                Layout.alignment: Qt.AlignVCenter
             }
         }
     }

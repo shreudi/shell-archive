@@ -6,19 +6,17 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Circular power button with hold-to-confirm progress fill (from SDDM PowerButton).
+// Circular button with hold-to-confirm progress fill.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string iconText: ""
     property color normalColor: Theming.surfaceOn
     property color hoverColor: Theming.primary
     property bool requireHold: true
 
-    // --- Local State ---
-    readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
-    property real holdProgress: 0
+    readonly property real _baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+    property real _holdProgress: 0
 
     signal triggered
     signal focusRequested
@@ -30,7 +28,30 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: width / 2
-    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? Math.min(1.0, root.baseAlpha * 0.62) : (root.baseAlpha * 0.45))
+    color: Theming.withAlpha(Theming.surface, hoverMA.containsMouse ? Math.min(1.0, root._baseAlpha * 0.62) : (root._baseAlpha * 0.45))
+
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.DefaultEffects
+        }
+    }
+
+    NumberAnimation on _holdProgress {
+        id: holdAnim
+
+        from: 0
+        to: 1
+        duration: MatusMotion.durationExtraLong2
+        running: false
+        onFinished: {
+            if (hoverMA.holding) {
+                hoverMA.holding = false
+                root._holdProgress = 0
+                root.triggered()
+                root.focusRequested()
+            }
+        }
+    }
 
     MatusIcon {
         anchors.centerIn: parent
@@ -50,7 +71,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.radius
         color: "transparent"
-        visible: root.holdProgress > 0
+        visible: root._holdProgress > 0
 
         Rectangle {
             anchors.fill: parent
@@ -61,7 +82,7 @@ Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: parent.width * root.holdProgress
+            width: parent.width * root._holdProgress
             color: Theming.withAlpha(root.hoverColor, 0.4)
         }
     }
@@ -86,7 +107,7 @@ Rectangle {
                 return
             holding = false
             holdAnim.stop()
-            root.holdProgress = 0
+            root._holdProgress = 0
             root.holdCancelled()
         }
         onClicked: {
@@ -100,31 +121,8 @@ Rectangle {
                 return
             holding = false
             holdAnim.stop()
-            root.holdProgress = 0
+            root._holdProgress = 0
             root.holdCancelled()
-        }
-    }
-
-    NumberAnimation on holdProgress {
-        id: holdAnim
-
-        from: 0
-        to: 1
-        duration: MatusMotion.durationExtraLong2
-        running: false
-        onFinished: {
-            if (hoverMA.holding) {
-                hoverMA.holding = false
-                root.holdProgress = 0
-                root.triggered()
-                root.focusRequested()
-            }
-        }
-    }
-
-    Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.DefaultEffects
         }
     }
 }

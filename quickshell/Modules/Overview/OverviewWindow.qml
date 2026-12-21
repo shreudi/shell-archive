@@ -21,32 +21,33 @@ PanelWindow {
     property bool gestureActive: false
     property bool isActive: false
     property int windowRounding: 20
+
     property string _activatedAddress: ""
     property int _targetWorkspaceId: -1
     property bool _targetIsSpecial: false
     property string _targetSpecialWsName: ""
     property bool _specialActive: false
     property string _specialWsName: ""
-    readonly property HyprlandMonitor _monitor: Hyprland.monitorFor(overviewScreen)
-    readonly property int _originX: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.x !== undefined) ? _monitor.lastIpcObject.x : (overviewScreen ? overviewScreen.x : 0)
-    readonly property int _originY: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.y !== undefined) ? _monitor.lastIpcObject.y : (overviewScreen ? overviewScreen.y : 0)
-    readonly property int _activeWorkspaceId: (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.id : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1)
+    readonly property HyprlandMonitor _monitor: Hyprland.monitorFor(root.overviewScreen)
+    readonly property int _originX: (root._monitor && root._monitor.lastIpcObject && root._monitor.lastIpcObject.x !== undefined) ? root._monitor.lastIpcObject.x : (root.overviewScreen ? root.overviewScreen.x : 0)
+    readonly property int _originY: (root._monitor && root._monitor.lastIpcObject && root._monitor.lastIpcObject.y !== undefined) ? root._monitor.lastIpcObject.y : (root.overviewScreen ? root.overviewScreen.y : 0)
+    readonly property int _activeWorkspaceId: (root._monitor && root._monitor.activeWorkspace) ? root._monitor.activeWorkspace.id : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1)
     readonly property bool _parallaxActive: MatusConfig.configLoaded && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
-    readonly property real _parallaxZoom: _parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property real _parallaxZoom: root._parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
     readonly property int _parallaxChunkSize: 10
-    readonly property int _currentWsId: (_targetWorkspaceId > 0 && !_targetIsSpecial) ? _targetWorkspaceId : Math.max(1, _activeWorkspaceId)
-    readonly property real _wsFraction: Math.max(0, Math.min(1, ((_currentWsId - 1) % _parallaxChunkSize) / (_parallaxChunkSize - 1)))
-    readonly property real _targetFractionX: (_parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
-    readonly property real _targetFractionY: (_parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
-    property real _parallaxFractionX: _targetFractionX
-    property real _parallaxFractionY: _targetFractionY
+    readonly property int _currentWsId: (root._targetWorkspaceId > 0 && !root._targetIsSpecial) ? root._targetWorkspaceId : Math.max(1, root._activeWorkspaceId)
+    readonly property real _wsFraction: Math.max(0, Math.min(1, ((root._currentWsId - 1) % root._parallaxChunkSize) / (root._parallaxChunkSize - 1)))
+    readonly property real _targetFractionX: (root._parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? root._wsFraction : 0.5
+    readonly property real _targetFractionY: (root._parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? root._wsFraction : 0.5
+    property real _parallaxFractionX: root._targetFractionX
+    property real _parallaxFractionY: root._targetFractionY
 
     signal closeRequested
     signal windowActivated(bool switchedWorkspace)
 
-    function updateSpecialState() {
-        if (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.specialWorkspace) {
-            const name = _monitor.lastIpcObject.specialWorkspace.name || ""
+    function _updateSpecialState(): void {
+        if (root._monitor && root._monitor.lastIpcObject && root._monitor.lastIpcObject.specialWorkspace) {
+            const name = root._monitor.lastIpcObject.specialWorkspace.name || ""
             root._specialActive = name.length > 0
             root._specialWsName = name
         } else {
@@ -55,7 +56,7 @@ PanelWindow {
         }
     }
 
-    screen: overviewScreen
+    screen: root.overviewScreen
     WlrLayershell.namespace: "matushell:overview"
     WlrLayershell.layer: WlrLayer.Top
     exclusionMode: ExclusionMode.Ignore
@@ -63,6 +64,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: (root.isActive && (root.progress > 0.001 || root.gestureActive)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     visible: root.isActive
+    implicitWidth: root.overviewScreen ? root.overviewScreen.width : 0
+    implicitHeight: root.overviewScreen ? root.overviewScreen.height : 0
 
     anchors {
         top: true
@@ -71,9 +74,6 @@ PanelWindow {
         right: true
     }
 
-    implicitWidth: overviewScreen ? overviewScreen.width : 0
-    implicitHeight: overviewScreen ? overviewScreen.height : 0
-
     onIsActiveChanged: {
         if (root.isActive) {
             root._activatedAddress = ""
@@ -81,7 +81,7 @@ PanelWindow {
             root._targetIsSpecial = false
             root._targetSpecialWsName = ""
             windowLayoutModel._frozenValues = []
-            root.updateSpecialState()
+            root._updateSpecialState()
             windowLayoutModel.requestRefresh()
         }
     }
@@ -106,13 +106,12 @@ PanelWindow {
         }
     }
 
-    // Escape key closes overview
     Item {
         focus: root.isActive
         Keys.onEscapePressed: root.closeRequested()
     }
 
-    // Visual content surface: fades out smoothly to reveal live desktop after settle
+    // Visual surface container
     Item {
         id: surfaceContainer
 
@@ -121,7 +120,7 @@ PanelWindow {
         visible: opacity > 0.001
         layer.enabled: root.isFading
 
-        // Fullscreen wallpaper backing: holds empty workspace background until overview fully unmaps
+        // Wallpaper backing
         Item {
             anchors.fill: parent
             clip: true
@@ -130,7 +129,7 @@ PanelWindow {
             ParallaxWallpaper {}
         }
 
-        // Outer dark backdrop: dims margins during overview, fades smoothly on exit
+        // Outer dark backdrop
         Rectangle {
             anchors.fill: parent
             color: Theming.surfaceContainerLowest
@@ -146,7 +145,7 @@ PanelWindow {
             }
         }
 
-        // Floating zoomed wallpaper canvas (fixed size + scale transform avoids per-frame FBO reallocation)
+        // Fixed-size canvas scaled by transform to avoid FBO reallocations
         Item {
             id: bgCanvas
 
@@ -164,7 +163,6 @@ PanelWindow {
                 yScale: bgCanvas.height > 0 ? 1 + (2 * bgCanvas.targetMargin / bgCanvas.height) * (1 - root.progress) : 1
             }
 
-            // Drop shadow for floating canvas
             RectangularShadow {
                 anchors.fill: parent
                 radius: Math.round(40 * Theming.radiusMultiplier * root.progress)
@@ -174,7 +172,6 @@ PanelWindow {
                 visible: root.progress > 0.05
             }
 
-            // Rounded wallpaper clipping
             ClippingRectangle {
                 anchors.fill: parent
                 radius: Math.round(36 * Theming.radiusMultiplier * root.progress)
@@ -194,7 +191,6 @@ PanelWindow {
                     color: Theming.withAlpha(Theming.surfaceDim, 0.25 * root.progress)
                 }
 
-                // Click canvas background to close
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
@@ -205,7 +201,7 @@ PanelWindow {
             }
         }
 
-        // Window layer: fills screen directly so workspace coordinates match screen to the exact pixel
+        // Window thumbnail layer
         Item {
             id: windowLayer
 
@@ -216,22 +212,15 @@ PanelWindow {
                 id: windowLayoutModel
 
                 readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
-
                 readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
-
                 readonly property int gridOffsetX: canvasMargin + canvasPadding
-
                 readonly property int gridOffsetY: canvasMargin + canvasPadding
-
                 readonly property int gridAreaW: Math.max(100, root.width - (gridOffsetX * 2))
-
                 readonly property int gridAreaH: Math.max(100, root.height - (gridOffsetY * 2))
-
                 property int topRev: 0
-
                 property var _frozenValues: []
 
-                function requestRefresh() {
+                function requestRefresh(): void {
                     topRev += 1
                 }
 
@@ -242,7 +231,7 @@ PanelWindow {
                     if (!root.isActive || gridAreaW <= 0 || gridAreaH <= 0)
                         return []
 
-                    // Freeze layout model only while closing so Hyprland focus/workspace events don't churn delegates
+                    // Freeze model while closing so Hyprland events don't churn delegates
                     if (root.isClosing && _frozenValues.length > 0)
                         return _frozenValues
 
@@ -264,8 +253,6 @@ PanelWindow {
                             continue
                         if (!ipc.at || !ipc.size)
                             continue
-
-                        // Check monitor match
                         if (w.monitor && w.monitor.name && monName && w.monitor.name !== monName)
                             continue
                         if (ipc.monitor !== undefined && mon && ipc.monitor !== mon.id)
@@ -292,7 +279,6 @@ PanelWindow {
                         })
                     }
 
-                    // Sort: currently visible windows first, non-special before special, then by workspace ID
                     windowList.sort(function (a, b) {
                         if (a.isOnScreen !== b.isOnScreen)
                             return a.isOnScreen ? -1 : 1
@@ -313,7 +299,7 @@ PanelWindow {
             Connections {
                 function onRawEvent(ev) {
                     if (ev.name === "activespecial" || ev.name === "activespecialv2") {
-                        root.updateSpecialState()
+                        root._updateSpecialState()
                         windowLayoutModel.requestRefresh()
                         return
                     }
@@ -361,8 +347,8 @@ PanelWindow {
                     targetWorkspaceId: root._targetWorkspaceId
                     targetIsSpecial: root._targetIsSpecial
                     targetSpecialWsName: root._targetSpecialWsName
-                    screenWidth: overviewScreen ? overviewScreen.width : root.width
-                    screenHeight: overviewScreen ? overviewScreen.height : root.height
+                    screenWidth: root.overviewScreen ? root.overviewScreen.width : root.width
+                    screenHeight: root.overviewScreen ? root.overviewScreen.height : root.height
                     specialActive: root._specialActive
                     specialWorkspaceName: root._specialWsName
                     activatedAddress: root._activatedAddress
@@ -402,7 +388,7 @@ PanelWindow {
         source: (!wallImg._loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : wallImg._defaultWallpaper
         fillMode: Image.PreserveAspectCrop
         cache: true
-        // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker
+        // Synchronous decode hits the warm WallpaperContent/Lockscreen cache entry
         asynchronous: false
         sourceSize: root.overviewScreen ? Qt.size(Math.round(root.overviewScreen.width * root._parallaxZoom * Screen.devicePixelRatio), Math.round(root.overviewScreen.height * root._parallaxZoom * Screen.devicePixelRatio)) : undefined
 

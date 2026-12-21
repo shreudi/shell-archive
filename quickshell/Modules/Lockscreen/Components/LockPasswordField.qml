@@ -4,28 +4,24 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import M3Shapes
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Glass password entry field with M3 expressive shape bullets, smooth morphing
-// submit arrow button, integrated spring loading indicator, and MultiEffect blurred shadow.
+// Glass password field with morphing M3 shape bullets and submit button.
 Item {
     id: root
 
-    // --- Public API ---
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
     property bool isCapsLock: false
     property real maxWidth: Math.round(380 * Theming.paddingMultiplier)
-    property int _prevBufferLen: 0
 
-    // --- Local State ---
-    readonly property var shapeQueue: {
+    property int _prevBufferLen: 0
+    readonly property var _shapeQueue: {
         const shapes = [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Fan, MaterialShape.Shape.Arrow, MaterialShape.Shape.SemiCircle, MaterialShape.Shape.Triangle, MaterialShape.Shape.Diamond, MaterialShape.Shape.ClamShell, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Ghostish, MaterialShape.Shape.SoftBurst]
         for (let i = shapes.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1))
@@ -35,8 +31,7 @@ Item {
         }
         return shapes
     }
-
-    readonly property color dotColor: {
+    readonly property color _dotColor: {
         if (root.isError)
             return Theming.error
         if (root.isAuthenticating)
@@ -47,15 +42,6 @@ Item {
     signal submitted
     signal focusRequested
 
-    onBufferChanged: {
-        if (root.buffer.length > root._prevBufferLen)
-            MatusSoundService.playKey(false)
-        else if (root.buffer.length < root._prevBufferLen && (root.buffer.length > 0 || root._prevBufferLen === 1))
-            MatusSoundService.playKey(true)
-        root._prevBufferLen = root.buffer.length
-    }
-
-    // --- Layout & Geometry ---
     implicitHeight: Math.round(Theming.rowHeight * 1.15)
     implicitWidth: {
         if (root.buffer !== "" || root.isAuthenticating)
@@ -65,13 +51,21 @@ Item {
     }
     width: implicitWidth
 
+    onBufferChanged: {
+        if (root.buffer.length > root._prevBufferLen)
+            MatusSoundService.playKey(false)
+        else if (root.buffer.length < root._prevBufferLen && (root.buffer.length > 0 || root._prevBufferLen === 1))
+            MatusSoundService.playKey(true)
+        root._prevBufferLen = root.buffer.length
+    }
+
     Behavior on implicitWidth {
         MatusAnim {
             type: MatusAnim.FastSpatial
         }
     }
 
-    // Frosted glass pill background with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
+    // Shadowed glass pill background (MultiEffect avoids dark fill behind translucent glass)
     Rectangle {
         id: fieldBg
 
@@ -103,13 +97,13 @@ Item {
         anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
         spacing: Theming.spacingSm
 
-        // Left icon / morphing loading indicator / Caps Lock indicator
+        // Leading lock / Caps Lock / loading indicator
         Item {
             id: iconWrapper
 
+            Layout.alignment: Qt.AlignVCenter
             implicitWidth: Math.round(36 * Theming.paddingMultiplier)
             implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
 
             MaterialShape {
                 id: capsLockShape
@@ -146,7 +140,7 @@ Item {
                 font.pixelSize: root.isCapsLock ? Math.round(18 * Theming.fontMultiplier) : Theming.iconSize
                 text: "lock"
                 fill: root.isCapsLock ? 1 : 0
-                color: root.isCapsLock ? Theming.primaryOn : (root.buffer === "" ? Theming.surfaceVariantOn : root.dotColor)
+                color: root.isCapsLock ? Theming.primaryOn : (root.buffer === "" ? Theming.surfaceVariantOn : root._dotColor)
                 opacity: root.isAuthenticating ? 0 : 1
                 scale: root.isAuthenticating ? 0.7 : 1
 
@@ -173,7 +167,7 @@ Item {
                 anchors.centerIn: parent
                 implicitSize: Math.round(28 * Theming.paddingMultiplier)
                 containerColor: "transparent"
-                shapeColor: root.dotColor
+                shapeColor: root._dotColor
                 loading: root.isAuthenticating
                 opacity: root.isAuthenticating ? 1 : 0
                 scale: root.isAuthenticating ? 1 : 0.7
@@ -192,7 +186,7 @@ Item {
             }
         }
 
-        // Center input field: placeholder and morphing character shapes
+        // Placeholder and morphing character shapes
         Item {
             id: inputField
 
@@ -248,12 +242,10 @@ Item {
                 readonly property real totalWidth: count > 0 ? (count * dotSize + (count - 1) * spacing) : 0
 
                 anchors.centerIn: parent
-
                 implicitHeight: dotSize
                 implicitWidth: totalWidth
                 width: implicitWidth
                 height: implicitHeight
-
                 orientation: Qt.Horizontal
                 spacing: Theming.spacing
                 interactive: false
@@ -272,13 +264,13 @@ Item {
             }
         }
 
-        // Right submit button: M3 arrow morph
+        // Submit arrow button
         Item {
             id: submitButton
 
+            Layout.alignment: Qt.AlignVCenter
             implicitWidth: Math.round(36 * Theming.paddingMultiplier)
             implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
 
             MaterialShape {
                 id: submitShape
@@ -337,7 +329,7 @@ Item {
         }
     }
 
-    // Shake on error
+    // Error shake animation
     SequentialAnimation {
         id: shakeAnim
 
@@ -487,8 +479,8 @@ Item {
 
             anchors.centerIn: parent
             implicitSize: charList.dotSize * 1.35
-            shape: root.shapeQueue[charItem.index % root.shapeQueue.length] ?? MaterialShape.Shape.Circle
-            color: root.dotColor
+            shape: root._shapeQueue[charItem.index % root._shapeQueue.length] ?? MaterialShape.Shape.Circle
+            color: root._dotColor
             animationDuration: MatusMotion.durationFastSpatial
             animationEasing.type: Easing.BezierSpline
             animationEasing.bezierCurve: MatusMotion.curveFastSpatial
