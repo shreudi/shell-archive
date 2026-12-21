@@ -13,14 +13,14 @@ Item {
     id: root
 
     property string filterText: ""
-    property var launcherContent: null
+    property var launcher: null
     property int maxVisibleItems: 8
 
     readonly property string _clipImageDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/cliphist-image"
     property point _lastCursorPos: Qt.point(-1, -1)
     property var _entries: []
     property var _filteredEntries: []
-    readonly property var _decodedImages: launcherContent ? launcherContent.decodedImages : _localDecodedImages
+    readonly property var _decodedImages: launcher ? launcher.decodedImages : _localDecodedImages
     property var _queuedImages: ({})
     property var _localDecodedImages: ({})
 
@@ -55,8 +55,8 @@ Item {
         root._filteredEntries = []
         clipScriptModel.values = []
         clipList.currentIndex = -1
-        if (launcherContent)
-            launcherContent.decodedImages = {}
+        if (launcher)
+            launcher.decodedImages = {}
         else
             _localDecodedImages = {}
         _queuedImages = {}
@@ -113,11 +113,11 @@ Item {
     function _markDecodedBatch(map) {
         if (!map)
             return
-        if (launcherContent) {
-            const d = Object.assign({}, launcherContent.decodedImages)
+        if (launcher) {
+            const d = Object.assign({}, launcher.decodedImages)
             for (const idStr in map)
                 d[parseInt(idStr, 10)] = map[idStr]
-            launcherContent.decodedImages = d
+            launcher.decodedImages = d
         } else {
             const d2 = Object.assign({}, _localDecodedImages)
             for (const idStr in map)
@@ -127,10 +127,10 @@ Item {
     }
 
     function _markDecoded(id, ext) {
-        if (launcherContent) {
-            const d = Object.assign({}, launcherContent.decodedImages)
+        if (launcher) {
+            const d = Object.assign({}, launcher.decodedImages)
             d[id] = ext
-            launcherContent.decodedImages = d
+            launcher.decodedImages = d
         } else {
             const d2 = Object.assign({}, _localDecodedImages)
             d2[id] = ext
