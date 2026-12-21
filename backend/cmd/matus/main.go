@@ -8,10 +8,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
-	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -41,119 +38,30 @@ const (
 	version = "0.1.0"
 )
 
-func defaultSocketPath() string {
-	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
-		return filepath.Join(runtimeDir, "matus.sock")
+func printDetachedStart(res *supervisor.RunResult) {
+	if res != nil && res.Detached {
+		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", res.PID, res.LogPath)
 	}
-	return filepath.Join(os.TempDir(), "matus.sock")
 }
 
-// qsTargetArgs returns the quickshell flags identifying the matushell shell
-// instance: first matching the active daemon's -p/-c flags from /proc, then
-// the current working directory's quickshell/shell.qml, then the installed
-// config path, and finally -c matushell.
-func qsTargetArgs() []string {
-	if pid, running := isDaemonRunning(); running {
-		if target := qsTargetFromPid(pid); len(target) == 2 {
-			return target
+func printKillResult(res *supervisor.KillResult) {
+	if res == nil {
+		return
+	}
+	if !res.WasRunning {
+		if res.StalePID > 0 {
+			fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", res.StalePID)
+		} else {
+			fmt.Println("matus is not running")
 		}
+		return
 	}
-	if cwd, err := os.Getwd(); err == nil {
-		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
-		if _, err := os.Stat(shellPath); err == nil {
-			return []string{"-p", shellPath}
-		}
+	for _, d := range res.DaemonsStopped {
+		fmt.Printf("matus daemon (PID %d) stopped\n", d)
 	}
-	if configDir, err := os.UserConfigDir(); err == nil {
-		for _, name := range []string{"matushell", "Matushell"} {
-			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
-			if _, err := os.Stat(shellPath); err == nil {
-				return []string{"-p", shellPath}
-			}
-		}
+	if len(res.KilledSurvivors) > 0 {
+		fmt.Printf("sent SIGKILL to survivors: %s\n", strings.Join(res.KilledSurvivors, ", "))
 	}
-	// Last resort to $HOME/.config/quickshell/matushell/quickshell/shell.qml
-	if home, err := os.UserHomeDir(); err == nil {
-		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
-		if _, err := os.Stat(shellPath); err == nil {
-			return []string{"-p", shellPath}
-		}
-	}
-	return []string{"-c", "matushell"}
-}
-
-func qsTargetFromPid(pid int) []string {
-	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
-	if err != nil {
-		return nil
-	}
-	args := strings.Split(string(data), "\x00")
-	for i := 0; i < len(args)-1; i++ {
-		if (args[i] == "-p" || args[i] == "-c") && args[i+1] != "" {
-			return []string{args[i], args[i+1]}
-		}
-	}
-	return nil
-}
-
-func getCacheDir() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = os.Getenv("HOME")
-	}
-	cacheDir := filepath.Join(home, ".cache", "matushell")
-	_ = os.MkdirAll(cacheDir, 0755)
-	return cacheDir
-}
-
-func getLogPath() string {
-	return filepath.Join(getCacheDir(), "matus.log")
-}
-
-func getPidPath() string {
-	return filepath.Join(getCacheDir(), "matus.pid")
-}
-
-func isMatusProcess(pid int) bool {
-	if pid <= 0 {
-		return false
-	}
-	comm, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid))
-	if err == nil {
-		name := strings.TrimSpace(string(comm))
-		if name == "matus" || name == "main" {
-			return true
-		}
-	}
-	if cmdline, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
-		first := strings.Split(string(cmdline), "\x00")[0]
-		if filepath.Base(first) == "matus" || strings.Contains(first, "matus") {
-			return true
-		}
-	}
-	return false
-}
-
-func isDaemonRunning() (int, bool) {
-	pidPath := getPidPath()
-	data, err := os.ReadFile(pidPath)
-	if err != nil {
-		return 0, false
-	}
-	pid := 0
-	if _, err := fmt.Sscanf(strings.TrimSpace(string(data)), "%d", &pid); err != nil || pid <= 0 {
-		return 0, false
-	}
-	proc, err := os.FindProcess(pid)
-	if err != nil {
-		return 0, false
-	}
-	if err := proc.Signal(syscall.Signal(0)); err == nil {
-		if isMatusProcess(pid) {
-			return pid, true
-		}
-	}
-	return 0, false
 }
 
 func resolveWallpaperPath(path string) string {
@@ -570,7 +478,7 @@ type runOptions struct {
 // preserved verbatim in qsArgs.
 func parseRunFlags(args []string, allowForce bool) (runOptions, error) {
 	opts := runOptions{
-		socketPath: defaultSocketPath(),
+		socketPath: supervisor.DefaultSocketPath(),
 	}
 
 	for i := 0; i < len(args); i++ {
@@ -617,183 +525,80 @@ func parseRunFlags(args []string, allowForce bool) (runOptions, error) {
 	return opts, nil
 }
 
-func handleRun(args []string) {
-
-	if pid, running := isDaemonRunning(); running && pid != os.Getpid() {
-		fmt.Fprintf(os.Stderr, "matus daemon is already running (PID %d)\n", pid)
-		os.Exit(1)
+func startDaemonServices(socketPath string) (func(), error) {
+	srv := server.New(socketPath)
+	if err := srv.Start(); err != nil {
+		logger.Errorf("Main", "Failed to start socket server: %v", err)
+		return nil, err
 	}
 
+	metricsCollector := metrics.New(srv, 2000*time.Millisecond)
+	metricsCollector.Start()
+
+	skwdService := skwd.New(srv)
+	matugenService := matugen.New(srv, skwdService.ResolveImage)
+	weatherService := weather.New(srv)
+	lyricsService := lyrics.New(srv)
+	mprisService := mpris.New(srv)
+	displayService := display.New(srv)
+	powerService := power.New(srv)
+	nightlightService := nightlight.New(srv)
+	recorderService := recorder.New(srv)
+	cavaService := cava.New(srv)
+	clipboardService := clipboard.New(srv)
+	keyboardService := keyboard.New(srv)
+	screenshotService := screenshot.New(srv)
+	hyprlandService := hyprland.New(srv)
+
+	cleanup := func() {
+		hyprlandService.Close()
+		screenshotService.Close()
+		keyboardService.Close()
+		clipboardService.Close()
+		cavaService.Close()
+		recorderService.Close()
+		nightlightService.Close()
+		powerService.Close()
+		displayService.Close()
+		mprisService.Close()
+		lyricsService.Close()
+		weatherService.Close()
+		matugenService.Close()
+		skwdService.Close()
+		metricsCollector.Stop()
+		_ = srv.Close()
+	}
+	return cleanup, nil
+}
+
+func handleRun(args []string) {
 	opts, err := parseRunFlags(args, false)
 	if err != nil {
 		usageError("run", "%s", err)
 	}
 
-	verbose := opts.verbose
-	quiet := opts.quiet
-	logTimes := opts.logTimes
-	detach := opts.detach
-	noQs := opts.noQs
-	socketPath := opts.socketPath
-	qsArgs := opts.qsArgs
-
-	logPath := getLogPath()
-
-	// Handle background detachment (-d / --detach / --daemonize)
-	if detach && os.Getenv("MATUS_DETACHED") != "1" {
-		exe, err := os.Executable()
-		if err != nil {
-			exe = os.Args[0]
-		}
-
-		// Keep child args clean: remove -d/--detach from daemon flags only,
-		// while preserving pass-through arguments after --
-		childArgs := buildDetachedRunArgs(args)
-
-		// Rotate previous log file so current session starts clean while preserving history
-		if info, err := os.Stat(logPath); err == nil && info.Size() > 0 {
-			_ = os.Rename(logPath, logPath+".old")
-		}
-
-		logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Failed to open log file %s: %v\n", logPath, err)
-			os.Exit(1)
-		}
-
-		cmd := exec.Command(exe, childArgs...)
-		cmd.Env = append(os.Environ(), "MATUS_DETACHED=1")
-		cmd.Stdout = logFile
-		cmd.Stderr = logFile
-		cmd.SysProcAttr = &syscall.SysProcAttr{
-			Setsid: true,
-		}
-
-		if err := cmd.Start(); err != nil {
-			fmt.Fprintf(os.Stderr, "Failed to detach matus daemon: %v\n", err)
-			os.Exit(1)
-		}
-
-		_ = os.WriteFile(getPidPath(), []byte(strconv.Itoa(cmd.Process.Pid)), 0644)
-		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", cmd.Process.Pid, logPath)
-		os.Exit(0)
-	}
-
-	// Configure logger level and destination
-	if os.Getenv("MATUS_DETACHED") == "1" {
-		if logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err == nil {
-			logger.SetOutput(logFile)
-		}
-	}
-
-	if quiet {
-		logger.SetLevel(logger.LevelQuiet)
-	} else if verbose {
-		logger.SetLevel(logger.LevelDebug)
-	} else {
-		logger.SetLevel(logger.LevelInfo)
-	}
-	logger.SetLogTimes(logTimes)
-
-	// Save PID file
-	_ = os.WriteFile(getPidPath(), []byte(strconv.Itoa(os.Getpid())), 0644)
-	defer func() {
-		_ = os.Remove(getPidPath())
-	}()
-
-	// If no explicit config or path flag is supplied, default to the entry shell.qml
-	hasExplicitTarget := false
-	for _, arg := range qsArgs {
-		if arg == "-c" || arg == "--config" || arg == "-p" || arg == "--path" {
-			hasExplicitTarget = true
-			break
-		}
-	}
-	if !hasExplicitTarget {
-		qsArgs = append(qsTargetArgs(), qsArgs...)
-	}
-
-	logger.Debugf("Main", "Initializing matus daemon %s (socket: %s, qs-args: %v)", version, socketPath, qsArgs)
-
-	// Initialise and start Unix domain socket server
-	srv := server.New(socketPath)
-	if err := srv.Start(); err != nil {
-		logger.Errorf("Main", "Failed to start socket server: %v", err)
+	mgr := supervisor.NewManager()
+	res, err := mgr.Run(supervisor.RunOptions{
+		Version:    version,
+		Verbose:    opts.verbose,
+		Quiet:      opts.quiet,
+		LogTimes:   opts.logTimes,
+		Detach:     opts.detach,
+		NoQS:       opts.noQs,
+		SocketPath: opts.socketPath,
+		RawArgs:    args,
+		QSArgs:     opts.qsArgs,
+	}, startDaemonServices)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
 	}
-	defer func() {
-		_ = srv.Close()
-	}()
-
-	// Initialise services
-	metricsCollector := metrics.New(srv, 2000*time.Millisecond)
-	metricsCollector.Start()
-	defer metricsCollector.Stop()
-
-	skwdService := skwd.New(srv)
-	defer skwdService.Close()
-
-	matugenService := matugen.New(srv, skwdService.ResolveImage)
-	defer matugenService.Close()
-
-	weatherService := weather.New(srv)
-	defer weatherService.Close()
-
-	lyricsService := lyrics.New(srv)
-	defer lyricsService.Close()
-
-	mprisService := mpris.New(srv)
-	defer mprisService.Close()
-
-	displayService := display.New(srv)
-	defer displayService.Close()
-
-	powerService := power.New(srv)
-	defer powerService.Close()
-
-	nightlightService := nightlight.New(srv)
-	defer nightlightService.Close()
-
-	recorderService := recorder.New(srv)
-	defer recorderService.Close()
-
-	cavaService := cava.New(srv)
-	defer cavaService.Close()
-
-	clipboardService := clipboard.New(srv)
-	defer clipboardService.Close()
-
-	keyboardService := keyboard.New(srv)
-	defer keyboardService.Close()
-
-	screenshotService := screenshot.New(srv)
-	defer screenshotService.Close()
-
-	hyprlandService := hyprland.New(srv)
-	defer hyprlandService.Close()
-
-	// Setup graceful shutdown for daemon
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
-
-	// If --no-qs, block on signal, otherwise launch supervisor
-	if noQs {
-		logger.Infof("Main", "Daemon running in standalone mode (PID %d)", os.Getpid())
-		sig := <-sigChan
-		logger.Infof("Main", "Received signal %v, exiting...", sig)
-		return
-	}
-
-	// Launch Quickshell supervisor
-	sup := supervisor.New(verbose, qsArgs)
-	if err := sup.Run(); err != nil {
-		logger.Errorf("Main", "Supervisor finished with error: %v", err)
-	}
+	printDetachedStart(res)
 }
 
 func handleLogs(args []string) {
 
-	logPath := getLogPath()
+	logPath := supervisor.LogPath()
 	var follow bool
 	var clear bool
 	var showPath bool
@@ -836,11 +641,11 @@ func handleLogs(args []string) {
 	}
 
 	if clear {
-		if err := os.Truncate(getLogPath(), 0); err != nil && !os.IsNotExist(err) {
+		if err := os.Truncate(supervisor.LogPath(), 0); err != nil && !os.IsNotExist(err) {
 			fmt.Fprintf(os.Stderr, "Error clearing log file: %v\n", err)
 			os.Exit(1)
 		}
-		_ = os.Remove(getLogPath() + ".old")
+		_ = os.Remove(supervisor.LogPath() + ".old")
 		fmt.Println("matus log files cleared")
 		return
 	}
@@ -903,145 +708,6 @@ func handleLogs(args []string) {
 	}
 }
 
-type procInfo struct {
-	comm  string
-	state string
-	ppid  int
-	sid   int
-	argv  []string
-}
-
-// parseProcStat extracts state/ppid/session from /proc/<pid>/stat contents.
-// comm may contain spaces and parens, so fields are taken after the last ')'.
-func parseProcStat(s string) (state string, ppid, sid int) {
-	i := strings.LastIndex(s, ")")
-	if i < 0 {
-		return "", 0, 0
-	}
-	f := strings.Fields(s[i+1:])
-	if len(f) < 4 {
-		return "", 0, 0
-	}
-	ppid, _ = strconv.Atoi(f[1])
-	sid, _ = strconv.Atoi(f[3])
-	return f[0], ppid, sid
-}
-
-// readProcTable snapshots /proc: pid -> procInfo for every readable process.
-func readProcTable() map[int]*procInfo {
-	entries, err := os.ReadDir("/proc")
-	if err != nil {
-		return nil
-	}
-	table := map[int]*procInfo{}
-	for _, e := range entries {
-		pid, err := strconv.Atoi(e.Name())
-		if err != nil {
-			continue
-		}
-		info := &procInfo{}
-		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid)); err == nil {
-			info.state, info.ppid, info.sid = parseProcStat(string(data))
-		}
-		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid)); err == nil {
-			info.comm = strings.TrimSpace(string(data))
-		}
-		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
-			for _, a := range strings.Split(string(data), "\x00") {
-				if a != "" {
-					info.argv = append(info.argv, a)
-				}
-			}
-		}
-		table[pid] = info
-	}
-	return table
-}
-
-// descendantsOf returns every descendant of root, skipping subtrees rooted
-// at session leaders (sid == pid) — e.g. the detached gpu-screen-recorder,
-// which must survive daemon/shell death by design.
-func descendantsOf(root int, table map[int]*procInfo) []int {
-	children := map[int][]int{}
-	for pid, info := range table {
-		children[info.ppid] = append(children[info.ppid], pid)
-	}
-	var out []int
-	var walk func(pid int)
-	walk = func(pid int) {
-		for _, child := range children[pid] {
-			if table[child].sid == child {
-				continue
-			}
-			out = append(out, child)
-			walk(child)
-		}
-	}
-	walk(root)
-	return out
-}
-
-func isDaemonArgv(argv []string) bool {
-	if len(argv) < 2 || argv[1] != "run" {
-		return false
-	}
-	base := filepath.Base(argv[0])
-	return base == "matus"
-}
-
-// isLeftover reports whether a parentless (ppid == 1) process carries an
-// unambiguous matus-unit signature: an orphaned Quickshell for matushell,
-// skwd-walld/paper, or a wl-paste watcher invoking matus clipnotify.
-func isLeftover(info *procInfo) bool {
-	if info.ppid != 1 || len(info.argv) == 0 {
-		return false
-	}
-	base := filepath.Base(info.argv[0])
-	switch {
-	case info.comm == "skwd-walld" || base == "skwd-walld" || base == "skwd-paper":
-		return true
-	case base == "wl-paste" && slices.Contains(info.argv, "clipnotify"):
-		return true
-	case (base == "qs" || info.comm == "qs") && strings.Contains(strings.Join(info.argv, " "), "matushell"):
-		return true
-	}
-	return false
-}
-
-func socketFromArgv(argv []string) string {
-	for i, a := range argv {
-		if (a == "-s" || a == "--socket") && i+1 < len(argv) {
-			return argv[i+1]
-		}
-		if strings.HasPrefix(a, "--socket=") {
-			return strings.TrimPrefix(a, "--socket=")
-		}
-	}
-	return ""
-}
-
-// liveSurvivors filters survivors against a fresh proc table: pids that
-// exited, turned zombie, or were recycled (comm changed) since enumeration
-// count as gone and must never be signalled.
-func liveSurvivors(survivors []int, unit, table map[int]*procInfo) []int {
-	var out []int
-	for _, pid := range survivors {
-		snap, ok := unit[pid]
-		if !ok {
-			continue
-		}
-		if info, ok := table[pid]; ok && info.state != "Z" && info.comm == snap.comm {
-			out = append(out, pid)
-		}
-	}
-	return out
-}
-
-// handleKill stops the whole matus unit as one thing: every `matus run`
-// daemon (found by /proc scan, pidfile as hint), its descendants, and
-// parentless leftovers from previous instances. SIGTERM to the daemon(s)
-// first (supervisor + service cleanup chain), grace period, then SIGKILL
-// to any survivors. Session leaders (detached recorder) are never touched.
 func handleKill(args []string) {
 	var force bool
 	for _, a := range args {
@@ -1053,101 +719,12 @@ func handleKill(args []string) {
 		}
 	}
 
-	if err := killUnit(force); err != nil {
+	res, err := supervisor.NewManager().Kill(force)
+	printKillResult(res)
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "matus kill: %v\n", err)
 		os.Exit(1)
 	}
-}
-
-// splitRunArgs splits daemon args around "--", stripping -d/--detach from the
-// daemon flags while preserving everything after "--" verbatim.
-func splitRunArgs(args []string) (runFlags []string, qsArgs []string, hasDoubleDash bool) {
-	for _, a := range args {
-		if hasDoubleDash {
-			qsArgs = append(qsArgs, a)
-			continue
-		}
-		if a == "--" {
-			hasDoubleDash = true
-			continue
-		}
-		if a == "-d" || a == "--detach" {
-			continue
-		}
-		runFlags = append(runFlags, a)
-	}
-	return runFlags, qsArgs, hasDoubleDash
-}
-
-// buildDetachedRunArgs constructs the argv for the detached child `matus run`
-// process from handleRun's args, stripping -d/--detach before "--" while
-// keeping everything after "--" verbatim.
-func buildDetachedRunArgs(args []string) []string {
-	runFlags, qsArgs, hasDoubleDash := splitRunArgs(args)
-	childArgs := make([]string, 0, 1+len(runFlags)+1+len(qsArgs))
-	childArgs = append(childArgs, "run")
-	childArgs = append(childArgs, runFlags...)
-	if hasDoubleDash {
-		childArgs = append(childArgs, "--")
-		childArgs = append(childArgs, qsArgs...)
-	}
-	return childArgs
-}
-
-// extractRunArgs splits a previously running `matus run ...` argv into its
-// daemon flags (minus -d/--detach) and pass-through Quickshell args after "--".
-func extractRunArgs(argv []string) (runFlags []string, qsArgs []string) {
-	if !isDaemonArgv(argv) {
-		return nil, nil
-	}
-	runFlags, qsArgs, _ = splitRunArgs(argv[2:])
-	return runFlags, qsArgs
-}
-
-// findRunningDaemonArgv returns the argv of the currently active `matus run`
-// daemon (preferring the pidfile PID when alive, otherwise the lowest PID
-// matching isDaemonArgv).
-func findRunningDaemonArgv(table map[int]*procInfo) []string {
-	if pid, running := isDaemonRunning(); running {
-		if info, ok := table[pid]; ok && isDaemonArgv(info.argv) {
-			return info.argv
-		}
-	}
-	var daemons []int
-	for pid, info := range table {
-		if pid != os.Getpid() && isDaemonArgv(info.argv) {
-			daemons = append(daemons, pid)
-		}
-	}
-	if len(daemons) == 0 {
-		return nil
-	}
-	sort.Ints(daemons)
-	return table[daemons[0]].argv
-}
-
-// buildRestartRunArgs merges explicit restart flags/qs-args with the previous
-// daemon's argv (if any) and always includes "-d" for detached startup.
-func buildRestartRunArgs(explicitFlags, explicitQsArgs []string, hasExplicitQs bool, prevArgv []string) []string {
-	prevFlags, prevQs := extractRunArgs(prevArgv)
-
-	flags := explicitFlags
-	if len(flags) == 0 {
-		flags = prevFlags
-	}
-	qs := explicitQsArgs
-	if !hasExplicitQs {
-		qs = prevQs
-	}
-
-	out := make([]string, 0, 1+len(flags)+1+len(qs))
-	out = append(out, "-d")
-	out = append(out, flags...)
-	if len(qs) > 0 {
-		out = append(out, "--")
-		out = append(out, qs...)
-	}
-	return out
 }
 
 func handleRestart(args []string) {
@@ -1156,146 +733,24 @@ func handleRestart(args []string) {
 		usageError("restart", "%s", err)
 	}
 
-	// Snapshot previous daemon argv before killing it so flags and -p/-c target
-	// are preserved when the user runs bare `matus restart`.
-	prevArgv := findRunningDaemonArgv(readProcTable())
-
-	if err := killUnit(opts.force); err != nil {
+	res, err := supervisor.NewManager().Restart(supervisor.RestartOptions{
+		Version:       version,
+		Force:         opts.force,
+		ExplicitFlags: opts.explicitFlags,
+		QSArgs:        opts.qsArgs,
+		HasExplicitQS: opts.hasDoubleDash,
+		SocketPath:    opts.socketPath,
+	}, startDaemonServices)
+	if res != nil {
+		printKillResult(res.Kill)
+	}
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "matus restart: %v\n", err)
 		os.Exit(1)
 	}
-
-	runArgs := buildRestartRunArgs(opts.explicitFlags, opts.qsArgs, opts.hasDoubleDash, prevArgv)
-	handleRun(runArgs)
-}
-
-func killUnit(force bool) error {
-
-	table := readProcTable()
-	unit := map[int]*procInfo{}
-	add := func(pid int) {
-		if pid != os.Getpid() {
-			if info, ok := table[pid]; ok {
-				unit[pid] = info
-			}
-		}
+	if res != nil {
+		printDetachedStart(res.Run)
 	}
-
-	var daemons []int
-	for pid, info := range table {
-		if isDaemonArgv(info.argv) {
-			daemons = append(daemons, pid)
-		}
-	}
-	pidfilePid := 0
-	if data, err := os.ReadFile(getPidPath()); err == nil {
-		_, _ = fmt.Sscanf(strings.TrimSpace(string(data)), "%d", &pidfilePid)
-	}
-	if pidfilePid > 0 && isMatusProcess(pidfilePid) && !slices.Contains(daemons, pidfilePid) {
-		daemons = append(daemons, pidfilePid)
-	}
-	sort.Ints(daemons)
-	for _, d := range daemons {
-		add(d)
-		for _, p := range descendantsOf(d, table) {
-			add(p)
-		}
-	}
-	for pid, info := range table {
-		if _, inUnit := unit[pid]; inUnit || info.sid == pid {
-			continue
-		}
-		if isLeftover(info) {
-			add(pid)
-			for _, p := range descendantsOf(pid, table) {
-				add(p)
-			}
-		}
-	}
-
-	if len(unit) == 0 {
-		_ = os.Remove(getPidPath())
-		_ = os.Remove(defaultSocketPath())
-		if pidfilePid > 0 {
-			fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pidfilePid)
-		} else {
-			fmt.Println("matus is not running")
-		}
-		return nil
-	}
-
-	// alive lists unit pids still running; zombies and pids whose comm no
-	// longer matches the snapshot (recycled) count as gone.
-	alive := func() []int {
-		t := readProcTable()
-		var out []int
-		for pid, snap := range unit {
-			if info, ok := t[pid]; ok && info.state != "Z" && info.comm == snap.comm {
-				out = append(out, pid)
-			}
-		}
-		sort.Ints(out)
-		return out
-	}
-	waitGone := func(d time.Duration) {
-		deadline := time.Now().Add(d)
-		for time.Now().Before(deadline) && len(alive()) > 0 {
-			time.Sleep(100 * time.Millisecond)
-		}
-	}
-
-	if !force {
-		for _, d := range daemons {
-			_ = syscall.Kill(d, syscall.SIGTERM)
-		}
-		waitGone(3 * time.Second)
-	}
-
-	var killed []string
-	if survivors := alive(); len(survivors) > 0 {
-		t := readProcTable()
-		for _, pid := range liveSurvivors(survivors, unit, t) {
-			info := t[pid]
-			_ = syscall.Kill(pid, syscall.SIGKILL)
-			if info.comm == "skwd-walld" {
-				_ = syscall.Kill(-pid, syscall.SIGKILL) // renderer shares walld's pgid
-			}
-			killed = append(killed, fmt.Sprintf("%s (%d)", info.comm, pid))
-		}
-		waitGone(2 * time.Second)
-	}
-
-	remaining := alive()
-	daemonGone := func(pid int) bool { return !slices.Contains(remaining, pid) }
-
-	if len(remaining) == 0 {
-		_ = os.Remove(getPidPath())
-		_ = os.Remove(defaultSocketPath())
-		for _, d := range daemons {
-			if unit[d] != nil {
-				if s := socketFromArgv(unit[d].argv); s != "" {
-					_ = os.Remove(s)
-				}
-			}
-		}
-	}
-
-	for _, d := range daemons {
-		if daemonGone(d) {
-			fmt.Printf("matus daemon (PID %d) stopped\n", d)
-		}
-	}
-	if len(killed) > 0 {
-		fmt.Printf("sent SIGKILL to survivors: %s\n", strings.Join(killed, ", "))
-	}
-	if len(remaining) > 0 {
-		var names []string
-		for _, pid := range remaining {
-			names = append(names, fmt.Sprintf("%s (%d)", unit[pid].comm, pid))
-		}
-		return fmt.Errorf("still running: %s", strings.Join(names, ", "))
-	}
-	return nil
 }
 
 func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
@@ -1304,7 +759,7 @@ func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
 		return nil, fmt.Errorf("qs binary not found in PATH: %w", err)
 	}
 
-	cmdArgs := append(qsTargetArgs(), "ipc", subcmd)
+	cmdArgs := append(supervisor.NewManager().QSTargetArgs(), "ipc", subcmd)
 	cmdArgs = append(cmdArgs, extraArgs...)
 	cmd := exec.Command(qsBin, cmdArgs...)
 	cmd.Stdin = os.Stdin
@@ -1369,7 +824,7 @@ func sendDaemonAction(action string, params map[string]any) ([]byte, error) {
 // wall.apply call), so its reply can legitimately exceed the default 5s —
 // a too-short deadline would print an error while the apply still succeeds.
 func sendDaemonActionTimeout(action string, params map[string]any, timeout time.Duration) ([]byte, error) {
-	sockPath := defaultSocketPath()
+	sockPath := supervisor.DefaultSocketPath()
 	conn, err := net.Dial("unix", sockPath)
 	if err != nil {
 		return nil, fmt.Errorf("daemon is not running (%w)", err)
